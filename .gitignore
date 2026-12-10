@@ -1,0 +1,17 @@
+# Swift Package Manager & Xcode
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+
+# Build outputs
+build/
+
+# macOS metadata
+.DS_Store
+._*
+
+# Unused high-res raster reference (icons are generated as pure SVGs)
+Resources/AppIconSource.tiff

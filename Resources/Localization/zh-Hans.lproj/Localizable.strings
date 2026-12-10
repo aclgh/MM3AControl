@@ -1,0 +1,154 @@
+/* Status Bar & Menu */
+"statusbar.tooltip" = "MOONDROP MM3A 音量控制";
+"statusbar.accessibility" = "MM3A 音量";
+"menu.mute" = "静音";
+"menu.unmute" = "取消静音";
+"menu.settings" = "偏好设置...";
+"menu.quit" = "退出 MM3A Control";
+
+/* Popover */
+"popover.disconnected" = "未连接";
+"popover.muted" = "静音";
+"popover.accessibility_needed" = "需要控制权限";
+"popover.accessibility_help" = "打开设置并在「隐私与安全性」中授权以使用键盘音量键";
+"popover.settings_help" = "设置…";
+"popover.refresh_help" = "重新读取音箱";
+"popover.quit_help" = "退出";
+
+/* OSD */
+"osd.muted" = "静音";
+"osd_display.mouse_screen" = "鼠标所在屏幕";
+"osd_display.main_screen" = "主显示器";
+
+/* Startup Behavior */
+"startup.restore_previous" = "假设之前的设置可用（建议）";
+"startup.keep_hardware" = "读取音箱当前设置";
+
+/* Menu Bar Icon Style */
+"menubar_icon.volume_speaker" = "动态音量喇叭（默认）";
+"menubar_icon.mm3a_speaker" = "MM3A 音箱图标";
+
+/* App Language */
+"language.system" = "跟随系统";
+
+/* Settings Tabs */
+"settings.tab.general" = "通用";
+"settings.tab.keyboard" = "键盘";
+"settings.tab.device" = "设备";
+"settings.tab.about" = "关于";
+
+/* General Settings */
+"settings.general.section.general" = "通用选项：";
+"settings.general.commit_on_release" = "仅在松开滑杆时应用更改";
+"settings.general.commit_on_release_hint" = "拖动时仅预览，松开后发送至音箱以提升稳定性。";
+"settings.general.smooth_transitions" = "平滑音量过渡";
+"settings.general.smooth_transitions_hint" = "大幅调整音量或切换静音时平滑淡入淡出，禁用以获得更直接、即时的控制。";
+"settings.general.auto_headroom" = "匹配均衡器防削波上限";
+"settings.general.auto_headroom_hint" = "按当前 PEQ 增益自动将最大输出限制在 %.1f dB。";
+"settings.general.max_gain" = "最大增益：";
+"settings.general.volume_range" = "音量范围：";
+"settings.general.volume_range_default" = "-45 dB（默认）";
+"settings.general.volume_range_hint" = "滑杆最低位置对应的衰减，0% 或静音时完全关闭输出。";
+"settings.general.section.startup" = "启动或唤醒后：";
+"settings.general.startup_hint" = "平时仅在内存中生效；重新连接时按此方式同步音量。";
+"settings.general.section.application" = "应用程序：";
+"settings.general.language" = "界面语言：";
+"settings.general.menubar_icon" = "菜单栏图标：";
+"settings.general.hide_menubar_icon" = "隐藏菜单栏图标";
+"settings.general.hide_menubar_icon_hint" = "隐藏后可再次打开应用或从聚焦搜索启动来重新打开设置窗口。";
+"settings.general.launch_at_login" = "登录时启动";
+"settings.general.login_error.requires_approval" = "请在「系统设置 → 通用 → 登录项」中允许 MM3A Control。";
+"settings.general.login_error.failed" = "设置登录启动失败，建议将 MM3AControl.app 移入「应用程序」文件夹后重试。";
+"settings.general.reset_button" = "重置设置";
+"settings.general.reset_alert.title" = "确定要重置所有设置吗？";
+"settings.general.reset_alert.message" = "将恢复默认的滑杆、快捷键和音频上限选项。";
+"settings.general.reset_alert.confirm" = "重置";
+"settings.general.reset_alert.cancel" = "取消";
+
+/* Keyboard Settings */
+"settings.keyboard.section.volume_control" = "音量控制：";
+"settings.keyboard.intercept_media_keys" = "使用标准键盘音量和静音键";
+"settings.keyboard.intercept_media_keys_hint" = "按住 Option + Shift 可进行 1/4 格精细调节。";
+"settings.keyboard.only_when_mm3a_default" = "仅在 MM3A 为默认输出时响应";
+"settings.keyboard.only_when_mm3a_default_hint" = "切换至其他音频设备时恢复系统默认控制。";
+"settings.keyboard.show_osd" = "显示音量 OSD";
+"settings.keyboard.osd_steps" = "OSD 刻度：";
+"settings.keyboard.osd_steps_default" = "16 格（默认）";
+"settings.keyboard.osd_steps_format" = "%d 格";
+"settings.keyboard.osd_display" = "OSD 显示位置：";
+"settings.keyboard.play_feedback_sound" = "调节音量时播放反馈提示音";
+"settings.keyboard.section.custom_shortcuts" = "自定义快捷键：";
+"settings.keyboard.enable_custom_shortcuts" = "启用全局自定义快捷键";
+"settings.keyboard.custom_shortcuts_hint" = "无需辅助功能权限即可全局生效（录制时按 Esc 取消、Delete 清除）。";
+"settings.keyboard.shortcut.volume_up" = "增大音量：";
+"settings.keyboard.shortcut.volume_down" = "减小音量：";
+"settings.keyboard.shortcut.mute_toggle" = "静音 / 取消静音：";
+"settings.keyboard.shortcut.record" = "录制快捷键";
+"settings.keyboard.shortcut.recording" = "请按下按键…";
+"settings.keyboard.shortcut.clear" = "清除快捷键";
+"settings.keyboard.section.permissions" = "权限：";
+"settings.keyboard.accessibility_granted" = "已授权";
+"settings.keyboard.accessibility_denied" = "未授权";
+"settings.keyboard.open_system_settings" = "打开系统设置…";
+"settings.keyboard.recheck" = "重新检测";
+"settings.keyboard.accessibility_hint" = "监听键盘音量键需要在「隐私与安全性」中授权。";
+
+/* Device Settings */
+"settings.device.section.connection" = "连接状态：";
+"settings.device.disconnected" = "未连接";
+"settings.device.default_output_format" = "默认输出：%@";
+"settings.device.firmware_format" = "固件 %@";
+"settings.device.section.controls" = "设备控制：";
+"settings.device.led_toggle" = "状态指示灯";
+"settings.device.lr_reverse_toggle" = "左右声道反转";
+"settings.device.save_volume_saving" = "保存中…";
+"settings.device.save_volume" = "保存音量至设备";
+"settings.device.save_volume_muted_help" = "静音状态下无法保存到设备，避免断电重启后无声";
+"settings.device.refresh_reading" = "读取中…";
+"settings.device.refresh" = "刷新";
+"settings.device.flash_saved" = "已保存";
+"settings.device.flash_failed" = "保存失败";
+"settings.device.save_volume_hint" = "将当前音量写入音箱存储，断电重启后仍保留。";
+"settings.device.section.peq" = "均衡器：";
+"settings.device.peq_empty_connected" = "未读取到 PEQ 数据，请点击“刷新”。";
+"settings.device.peq_empty_disconnected" = "连接音箱后可查看当前均衡器参数。";
+"settings.device.peq.col.band" = "段";
+"settings.device.peq.col.type" = "类型";
+"settings.device.peq.col.frequency" = "频率";
+"settings.device.peq.col.q" = "Q 值";
+"settings.device.peq.col.gain" = "增益";
+
+/* About Settings */
+"settings.about.version_format" = "版本 %@ (%@)";
+"settings.about.description" = "水月雨 MOONDROP MM3A 桌面音箱的 macOS 音量控制工具。";
+"settings.about.export_diagnostics" = "导出诊断日志…";
+"settings.about.diagnostics_exported" = "已导出";
+
+/* Onboarding */
+"onboarding.title" = "欢迎使用 MM3A Control";
+"onboarding.message" = "现在即可通过菜单栏滑块调节 MM3A 音量。如需使用 Mac 键盘音量键（F10–F12）控制，请在设置中授予「辅助功能」权限。";
+"onboarding.open_settings" = "打开设置…";
+"onboarding.later" = "稍后再说";
+
+/* Audio & HID */
+"audio.unknown_device" = "未知设备";
+"hid.firmware_unknown" = "未知";
+"hid.frame.compact" = "精简帧 (4B/6B)";
+"hid.frame.padded" = "64B 填充帧";
+"hid.error.timeout" = "USB 通信无响应，请重新插拔连接线";
+"hid.error.code_format" = "USB HID 通信异常 (%d)";
+
+/* EQ Slots & PEQ Filters */
+"eq.slot.0" = "0 · 监听";
+"eq.slot.1" = "1 · 音乐";
+"eq.slot.2" = "2 · 影院";
+"eq.slot.3" = "3 · 游戏";
+"eq.slot.63" = "63 · 自定义 PEQ";
+"eq.slot.63_short" = "自定义 PEQ";
+"peq.filter.off" = "禁用";
+"peq.filter.low_shelf" = "低架";
+"peq.filter.peaking" = "峰值";
+"peq.filter.high_shelf" = "高架";
+"peq.filter.low_pass" = "低通";
+"peq.filter.high_pass" = "高通";
+"peq.filter.unknown_format" = "未知(%d)";

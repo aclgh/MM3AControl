@@ -1,0 +1,154 @@
+/* Status Bar & Menu */
+"statusbar.tooltip" = "MOONDROP MM3A Volume Control";
+"statusbar.accessibility" = "MM3A Volume";
+"menu.mute" = "Mute";
+"menu.unmute" = "Unmute";
+"menu.settings" = "Settings…";
+"menu.quit" = "Quit MM3A Control";
+
+/* Popover */
+"popover.disconnected" = "Disconnected";
+"popover.muted" = "Muted";
+"popover.accessibility_needed" = "Accessibility Needed";
+"popover.accessibility_help" = "Open Settings and grant Accessibility permission in Privacy & Security to use keyboard volume keys";
+"popover.settings_help" = "Settings…";
+"popover.refresh_help" = "Refresh Device";
+"popover.quit_help" = "Quit";
+
+/* OSD */
+"osd.muted" = "Muted";
+"osd_display.mouse_screen" = "Screen with Mouse Cursor";
+"osd_display.main_screen" = "Main Display";
+
+/* Startup Behavior */
+"startup.restore_previous" = "Restore previous setting (Recommended)";
+"startup.keep_hardware" = "Read current speaker setting";
+
+/* Menu Bar Icon Style */
+"menubar_icon.volume_speaker" = "Dynamic Volume Speaker (Default)";
+"menubar_icon.mm3a_speaker" = "MM3A Speaker Icon";
+
+/* App Language */
+"language.system" = "Follow System";
+
+/* Settings Tabs */
+"settings.tab.general" = "General";
+"settings.tab.keyboard" = "Keyboard";
+"settings.tab.device" = "Device";
+"settings.tab.about" = "About";
+
+/* General Settings */
+"settings.general.section.general" = "General:";
+"settings.general.commit_on_release" = "Apply changes only when slider is released";
+"settings.general.commit_on_release_hint" = "Preview while dragging and send to speaker on release for stability.";
+"settings.general.smooth_transitions" = "Smooth volume transitions";
+"settings.general.smooth_transitions_hint" = "Fade smoothly on large volume jumps or mute toggles; disable for immediate control.";
+"settings.general.auto_headroom" = "Match EQ anti-clipping headroom";
+"settings.general.auto_headroom_hint" = "Automatically limit max output to %.1f dB based on current PEQ gain.";
+"settings.general.max_gain" = "Max Gain:";
+"settings.general.volume_range" = "Volume Range:";
+"settings.general.volume_range_default" = "-45 dB (Default)";
+"settings.general.volume_range_hint" = "Attenuation at minimum slider position; 0% or muted cuts output completely.";
+"settings.general.section.startup" = "On Launch or Wake:";
+"settings.general.startup_hint" = "Normally applies in RAM only; syncs volume this way upon reconnection.";
+"settings.general.section.application" = "Application:";
+"settings.general.language" = "Language:";
+"settings.general.menubar_icon" = "Menu Bar Icon:";
+"settings.general.hide_menubar_icon" = "Hide menu bar icon";
+"settings.general.hide_menubar_icon_hint" = "Launch the app again from Finder or Spotlight to reopen Settings.";
+"settings.general.launch_at_login" = "Launch at login";
+"settings.general.login_error.requires_approval" = "Requires approval in System Settings → General → Login Items.";
+"settings.general.login_error.failed" = "Failed to update Login Item. Move MM3AControl.app into /Applications and try again.";
+"settings.general.reset_button" = "Reset Settings";
+"settings.general.reset_alert.title" = "Reset all settings?";
+"settings.general.reset_alert.message" = "This restores default slider, keyboard shortcut, and audio headroom options.";
+"settings.general.reset_alert.confirm" = "Reset";
+"settings.general.reset_alert.cancel" = "Cancel";
+
+/* Keyboard Settings */
+"settings.keyboard.section.volume_control" = "Volume Control:";
+"settings.keyboard.intercept_media_keys" = "Use standard keyboard volume and mute keys";
+"settings.keyboard.intercept_media_keys_hint" = "Hold Option + Shift for 1/4-step fine adjustment.";
+"settings.keyboard.only_when_mm3a_default" = "Respond only when MM3A is default output";
+"settings.keyboard.only_when_mm3a_default_hint" = "Restores system default control when switching to another audio device.";
+"settings.keyboard.show_osd" = "Show volume OSD";
+"settings.keyboard.osd_steps" = "OSD Steps:";
+"settings.keyboard.osd_steps_default" = "16 steps (Default)";
+"settings.keyboard.osd_steps_format" = "%d steps";
+"settings.keyboard.osd_display" = "OSD Display:";
+"settings.keyboard.play_feedback_sound" = "Play sound feedback when changing volume";
+"settings.keyboard.section.custom_shortcuts" = "Custom Shortcuts:";
+"settings.keyboard.enable_custom_shortcuts" = "Enable custom global shortcuts";
+"settings.keyboard.custom_shortcuts_hint" = "Works globally without Accessibility permission (Esc cancels, Delete clears).";
+"settings.keyboard.shortcut.volume_up" = "Volume Up:";
+"settings.keyboard.shortcut.volume_down" = "Volume Down:";
+"settings.keyboard.shortcut.mute_toggle" = "Mute Toggle:";
+"settings.keyboard.shortcut.record" = "Record Shortcut";
+"settings.keyboard.shortcut.recording" = "Press keys…";
+"settings.keyboard.shortcut.clear" = "Clear shortcut";
+"settings.keyboard.section.permissions" = "Permissions:";
+"settings.keyboard.accessibility_granted" = "Granted";
+"settings.keyboard.accessibility_denied" = "Not Granted";
+"settings.keyboard.open_system_settings" = "Open System Settings…";
+"settings.keyboard.recheck" = "Recheck";
+"settings.keyboard.accessibility_hint" = "Listening to keyboard volume keys requires Accessibility permission in Privacy & Security.";
+
+/* Device Settings */
+"settings.device.section.connection" = "Connection:";
+"settings.device.disconnected" = "Disconnected";
+"settings.device.default_output_format" = "Default Output: %@";
+"settings.device.firmware_format" = "Firmware %@";
+"settings.device.section.controls" = "Device Controls:";
+"settings.device.led_toggle" = "Status LED";
+"settings.device.lr_reverse_toggle" = "Swap L/R Channels";
+"settings.device.save_volume_saving" = "Saving…";
+"settings.device.save_volume" = "Save Volume to Device";
+"settings.device.save_volume_muted_help" = "Cannot save to device while muted to avoid silence after power cycling";
+"settings.device.refresh_reading" = "Reading…";
+"settings.device.refresh" = "Refresh";
+"settings.device.flash_saved" = "Saved";
+"settings.device.flash_failed" = "Save failed";
+"settings.device.save_volume_hint" = "Writes current volume to speaker storage so it persists after power off.";
+"settings.device.section.peq" = "Equalizer:";
+"settings.device.peq_empty_connected" = "No PEQ data read yet. Click \"Refresh\".";
+"settings.device.peq_empty_disconnected" = "Connect speaker to view current equalizer parameters.";
+"settings.device.peq.col.band" = "Band";
+"settings.device.peq.col.type" = "Type";
+"settings.device.peq.col.frequency" = "Freq";
+"settings.device.peq.col.q" = "Q";
+"settings.device.peq.col.gain" = "Gain";
+
+/* About Settings */
+"settings.about.version_format" = "Version %@ (%@)";
+"settings.about.description" = "macOS volume control utility for MOONDROP MM3A desktop speakers.";
+"settings.about.export_diagnostics" = "Export Diagnostics…";
+"settings.about.diagnostics_exported" = "Exported";
+
+/* Onboarding */
+"onboarding.title" = "Welcome to MM3A Control";
+"onboarding.message" = "You can adjust MM3A volume from the menu bar right away. To control volume with keyboard keys (F10–F12), grant Accessibility permission in Settings.";
+"onboarding.open_settings" = "Open Settings…";
+"onboarding.later" = "Later";
+
+/* Audio & HID */
+"audio.unknown_device" = "Unknown Device";
+"hid.firmware_unknown" = "Unknown";
+"hid.frame.compact" = "Compact Frame (4B/6B)";
+"hid.frame.padded" = "64B Padded Frame";
+"hid.error.timeout" = "USB communication timed out; please reconnect the cable";
+"hid.error.code_format" = "USB HID communication error (%d)";
+
+/* EQ Slots & PEQ Filters */
+"eq.slot.0" = "0 · Monitor";
+"eq.slot.1" = "1 · Music";
+"eq.slot.2" = "2 · Cinema";
+"eq.slot.3" = "3 · Game";
+"eq.slot.63" = "63 · Custom PEQ";
+"eq.slot.63_short" = "Custom PEQ";
+"peq.filter.off" = "Off";
+"peq.filter.low_shelf" = "Low Shelf";
+"peq.filter.peaking" = "Peaking";
+"peq.filter.high_shelf" = "High Shelf";
+"peq.filter.low_pass" = "Low Pass";
+"peq.filter.high_pass" = "High Pass";
+"peq.filter.unknown_format" = "Unknown(%d)";
