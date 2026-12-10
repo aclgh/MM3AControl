@@ -298,13 +298,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func updateStatusButtonIcon() {
         guard let button = statusItem.button else { return }
         let canvasSize = NSSize(width: 20, height: 18)
+        let isConnected = controller.isConnected
+        button.appearsDisabled = !isConnected
 
         if controller.menuBarIconStyle == .mm3aSpeaker, let mm3aImage = mm3aMenuBarImage {
-            let isConnected = controller.isConnected
             let isMutedState = controller.isMuted || controller.effectiveVolume <= 0.0001
             let fraction: CGFloat
             if !isConnected {
-                fraction = 0.35
+                fraction = 0.6
             } else if isMutedState {
                 fraction = 0.45
             } else {
@@ -319,7 +320,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                     width: side,
                     height: side
                 )
-                mm3aImage.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: fraction)
+                if let ctx = NSGraphicsContext.current?.cgContext {
+                    ctx.saveGState()
+                    ctx.setAlpha(fraction)
+                    mm3aImage.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                    ctx.restoreGState()
+                } else {
+                    mm3aImage.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: fraction)
+                }
 
                 if isConnected && isMutedState {
                     let slash = NSBezierPath()
@@ -338,7 +346,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
 
         let symbol: String
-        if !controller.isConnected {
+        if !isConnected {
             symbol = "speaker.badge.exclamationmark"
         } else if controller.isMuted || controller.effectiveVolume <= 0.0001 {
             symbol = "speaker.slash.fill"
@@ -362,7 +370,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                 width: sz.width,
                 height: sz.height
             )
-            sym.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+            if let ctx = NSGraphicsContext.current?.cgContext {
+                ctx.saveGState()
+                ctx.setAlpha(isConnected ? 1.0 : 0.6)
+                sym.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                ctx.restoreGState()
+            } else {
+                sym.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: isConnected ? 1.0 : 0.6)
+            }
             return true
         }
         img.isTemplate = true

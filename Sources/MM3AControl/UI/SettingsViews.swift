@@ -631,6 +631,18 @@ struct AboutSettingsView: View {
                 .padding(.top, 2)
 
             HStack(spacing: 10) {
+                Button {
+                    if let url = URL(string: "https://github.com/aclgh/MM3AControl") {
+                        NSWorkspace.shared.open(url)
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(L10n.tr("settings.about.github_repo"))
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 9.5, weight: .semibold))
+                    }
+                }
+
                 Button(L10n.tr("settings.about.export_diagnostics")) {
                     exportDiagnostics()
                 }
@@ -641,6 +653,21 @@ struct AboutSettingsView: View {
                 }
             }
             .padding(.top, 6)
+
+            Text(L10n.tr("settings.about.license"))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .padding(.top, 2)
+
+            Divider()
+                .padding(.vertical, 4)
+
+            Text(L10n.tr("settings.about.disclaimer"))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 460)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 28)
