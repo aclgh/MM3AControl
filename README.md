@@ -35,6 +35,9 @@ macOS 默认对 USB DAC / 有源数字音箱不提供系统级硬件音量调节
 
 **MM3A Control** 直接通过 **MOONDROP MM3A** 的 USB HID 接口实时读写内部 DSP 前置增益（`PRE_GAIN 0x23`），保持 Bit-Perfect 数字音频直通的同时，带来完全原生体验的菜单栏滑块、键盘音量键与屏幕 OSD 提示。
 
+> [!NOTE]
+> 使用前，请将音箱背后的音量旋钮调至最大，以获得最佳效果。
+
 ## 主要特性
 
 - **硬件级 USB HID 控制（不损 Flash）**：日常音量调节仅写入音箱运行态内存（不触发 `OFFSET_SAVE_FLASH 0x04`）；需要断电保留时可在设备页手动点击「保存音量至设备」。
@@ -130,6 +133,7 @@ build/MM3AControl.app/Contents/MacOS/MM3AControl --probe
 - **致谢**：
   - 交互设计与偏好设置风格致敬优秀开源项目 [MonitorControl](https://github.com/MonitorControl/MonitorControl)。
   - 展示截图中的桌面壁纸绘师：[@neko_hio](https://x.com/neko_hio)。
+  - 感谢 **Gemini Neon** 与 **Antigravity** 在开发和调试过程中的大力协助，让我得以在很短的时间内完成这款应用。
 
 ## 开源协议
 

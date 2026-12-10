@@ -35,6 +35,9 @@ macOS does not expose native system volume control for many USB DACs and digital
 
 **MM3A Control** talks directly to the **MOONDROP MM3A** USB HID interface to adjust its internal DSP pre-gain (`PRE_GAIN 0x23`) in real time—keeping audio bit-perfect while giving you a native menu bar slider, keyboard volume keys, and an Apple-style OSD.
 
+> [!NOTE]
+> Before using the app, turn the physical volume knob on the back of the speaker all the way up for the best results.
+
 ## Features
 
 - **Hardware USB HID Control (Flash-Safe)**: Normal volume changes write to RAM only (no `OFFSET_SAVE_FLASH 0x04` wear); explicitly click "Save Volume to Device" whenever you want persistence across power cycles.
@@ -130,6 +133,7 @@ build/MM3AControl.app/Contents/MacOS/MM3AControl --probe
 - **Acknowledgements**:
   - UX and preferences layout inspired by [MonitorControl](https://github.com/MonitorControl/MonitorControl).
   - Desktop wallpaper artwork in the hero screenshot by [@neko_hio](https://x.com/neko_hio).
+  - Thanks to **Gemini Neon** and **Antigravity** for their tremendous help with development and debugging, which made it possible to build this app in such a short time.
 
 ## License
 
