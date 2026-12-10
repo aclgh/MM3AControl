@@ -207,8 +207,77 @@ struct GeneralSettingsView: View {
     }
 }
 
+@MainActor
+final class ShortcutRecordingCoordinator: ObservableObject {
+    private weak var controller: VolumeController?
+    @Published private(set) var activeAction: HotKeyAction?
+    private var keyMonitor: Any?
+
+    init(controller: VolumeController) {
+        self.controller = controller
+    }
+
+    func toggleRecording(for action: HotKeyAction) {
+        if activeAction == action {
+            stopRecording()
+        } else {
+            startRecording(for: action)
+        }
+    }
+
+    func stopRecording() {
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
+        }
+        if activeAction != nil {
+            activeAction = nil
+            controller?.setHotKeysSuspended(false)
+        }
+    }
+
+    private func startRecording(for action: HotKeyAction) {
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
+        }
+        activeAction = action
+        controller?.setHotKeysSuspended(true)
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            if event.keyCode == 53 { // Esc cancels
+                self.stopRecording()
+                return nil
+            }
+            if event.keyCode == 51 || event.keyCode == 117 { // Delete clears
+                self.setBinding(nil, for: action)
+                self.stopRecording()
+                return nil
+            }
+            if let captured = HotKeyBinding.from(event: event) {
+                self.setBinding(captured, for: action)
+                self.stopRecording()
+                return nil
+            }
+            return nil
+        }
+    }
+
+    private func setBinding(_ binding: HotKeyBinding?, for action: HotKeyAction) {
+        switch action {
+        case .volumeUp:
+            controller?.customVolumeUpShortcut = binding
+        case .volumeDown:
+            controller?.customVolumeDownShortcut = binding
+        case .muteToggle:
+            controller?.customMuteShortcut = binding
+        }
+    }
+}
+
 struct KeyboardSettingsView: View {
     @ObservedObject var controller: VolumeController
+    @ObservedObject var recorder: ShortcutRecordingCoordinator
     @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
@@ -272,8 +341,9 @@ struct KeyboardSettingsView: View {
                                 .font(.system(size: 12))
                                 .gridColumnAlignment(.trailing)
                             ShortcutRecorderControl(
+                                action: .volumeUp,
                                 binding: $controller.customVolumeUpShortcut,
-                                onRecordingChanged: { controller.setHotKeysSuspended($0) }
+                                recorder: recorder
                             )
                         }
                         GridRow {
@@ -281,8 +351,9 @@ struct KeyboardSettingsView: View {
                                 .font(.system(size: 12))
                                 .gridColumnAlignment(.trailing)
                             ShortcutRecorderControl(
+                                action: .volumeDown,
                                 binding: $controller.customVolumeDownShortcut,
-                                onRecordingChanged: { controller.setHotKeysSuspended($0) }
+                                recorder: recorder
                             )
                         }
                         GridRow {
@@ -290,8 +361,9 @@ struct KeyboardSettingsView: View {
                                 .font(.system(size: 12))
                                 .gridColumnAlignment(.trailing)
                             ShortcutRecorderControl(
+                                action: .muteToggle,
                                 binding: $controller.customMuteShortcut,
-                                onRecordingChanged: { controller.setHotKeysSuspended($0) }
+                                recorder: recorder
                             )
                         }
                     }
@@ -335,15 +407,21 @@ struct KeyboardSettingsView: View {
 }
 
 private struct ShortcutRecorderControl: View {
+    let action: HotKeyAction
     @Binding var binding: HotKeyBinding?
-    var onRecordingChanged: (Bool) -> Void
+    @ObservedObject var recorder: ShortcutRecordingCoordinator
+    @ObservedObject private var l10n = L10n.shared
 
-    @State private var isRecording = false
-    @State private var keyMonitor: Any?
+    private var isRecording: Bool {
+        recorder.activeAction == action
+    }
 
     var body: some View {
+        let _ = l10n.revision
         HStack(spacing: 8) {
-            Button(action: toggleRecording) {
+            Button {
+                recorder.toggleRecording(for: action)
+            } label: {
                 Text(buttonText)
                     .font(.system(size: 11.5, design: isRecording ? .default : .monospaced))
                     .foregroundStyle(isRecording ? Color.accentColor : (binding == nil ? .secondary : .primary))
@@ -371,9 +449,6 @@ private struct ShortcutRecorderControl: View {
                 .help(L10n.tr("settings.keyboard.shortcut.clear"))
             }
         }
-        .onDisappear {
-            stopRecording()
-        }
     }
 
     private var buttonText: String {
@@ -381,47 +456,6 @@ private struct ShortcutRecorderControl: View {
             return L10n.tr("settings.keyboard.shortcut.recording")
         }
         return binding?.displayString ?? L10n.tr("settings.keyboard.shortcut.record")
-    }
-
-    private func toggleRecording() {
-        if isRecording {
-            stopRecording()
-        } else {
-            startRecording()
-        }
-    }
-
-    private func startRecording() {
-        isRecording = true
-        onRecordingChanged(true)
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            if event.keyCode == 53 { // Esc cancels
-                stopRecording()
-                return nil
-            }
-            if event.keyCode == 51 || event.keyCode == 117 { // Delete clears
-                binding = nil
-                stopRecording()
-                return nil
-            }
-            if let captured = HotKeyBinding.from(event: event) {
-                binding = captured
-                stopRecording()
-                return nil
-            }
-            return nil
-        }
-    }
-
-    private func stopRecording() {
-        if let keyMonitor {
-            NSEvent.removeMonitor(keyMonitor)
-            self.keyMonitor = nil
-        }
-        if isRecording {
-            isRecording = false
-            onRecordingChanged(false)
-        }
     }
 }
 
@@ -595,8 +629,8 @@ struct AboutSettingsView: View {
     @State private var diagnosticsSaved = false
 
     private var appVersion: String {
-        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "2"
         return L10n.tr("settings.about.version_format", short, build)
     }
 

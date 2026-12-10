@@ -132,8 +132,10 @@ final class MM3AHIDController: @unchecked Sendable {
 
     // Coalesced RAM-only PRE_GAIN write state
     private var pendingPreGainRaw: Int16?
+    private var inFlightPreGainRaw: Int16?
     private var lastSentPreGainRaw: Int16?
     private var writeTimerPending = false
+    private var coalescedWorkItem: DispatchWorkItem?
     private let coalescedWriteInterval: Duration = .milliseconds(180)
 
     private var _isConnected = false
@@ -152,7 +154,10 @@ final class MM3AHIDController: @unchecked Sendable {
             guard started else { return }
             started = false
             failPendingQueryOnQueue()
+            coalescedWorkItem?.cancel()
+            coalescedWorkItem = nil
             pendingPreGainRaw = nil
+            inFlightPreGainRaw = nil
             writeTimerPending = false
 
             device = nil
@@ -223,6 +228,11 @@ final class MM3AHIDController: @unchecked Sendable {
         device = nil
         _isConnected = false
         lastSentPreGainRaw = nil
+        coalescedWorkItem?.cancel()
+        coalescedWorkItem = nil
+        pendingPreGainRaw = nil
+        inFlightPreGainRaw = nil
+        writeTimerPending = false
         AppLog.info("MM3A USB HID device disconnected", category: .hid)
         failPendingQueryOnQueue()
         onConnectionChanged?(false)
@@ -375,36 +385,63 @@ final class MM3AHIDController: @unchecked Sendable {
 
         hidQueue.async { [weak self] in
             guard let self else { return }
-            if self.pendingPreGainRaw == nil && self.lastSentPreGainRaw == raw {
+            let latestTarget = self.pendingPreGainRaw ?? self.inFlightPreGainRaw ?? self.lastSentPreGainRaw
+            if latestTarget == raw {
                 return
             }
             self.pendingPreGainRaw = raw
-            if !self.writeTimerPending {
-                self.writeTimerPending = true
-                let elapsed = ContinuousClock.now - self.lastIOCompleteTime
-                let delayMs: Int
-                if elapsed >= self.coalescedWriteInterval {
-                    delayMs = 1
-                } else {
-                    let rem = self.coalescedWriteInterval - elapsed
-                    delayMs = max(1, Int(rem.components.seconds * 1000) + Int(rem.components.attoseconds / 1_000_000_000_000_000))
-                }
-                self.hidQueue.asyncAfter(deadline: .now() + .milliseconds(delayMs)) { [weak self] in
-                    self?.scheduleCoalescedFlush()
-                }
+            if !self.writeTimerPending && self.inFlightPreGainRaw == nil {
+                self.scheduleCoalescedTimerOnQueue()
             }
         }
     }
 
+    private func scheduleCoalescedTimerOnQueue() {
+        writeTimerPending = true
+        let elapsed = ContinuousClock.now - lastIOCompleteTime
+        let delayMs: Int
+        if elapsed >= coalescedWriteInterval {
+            delayMs = 1
+        } else {
+            let rem = coalescedWriteInterval - elapsed
+            delayMs = max(1, Int(rem.components.seconds * 1000) + Int(rem.components.attoseconds / 1_000_000_000_000_000))
+        }
+        let work = DispatchWorkItem { [weak self] in
+            self?.scheduleCoalescedFlush()
+        }
+        coalescedWorkItem = work
+        hidQueue.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: work)
+    }
+
     private func scheduleCoalescedFlush() {
         writeTimerPending = false
-        guard let raw = pendingPreGainRaw else { return }
+        coalescedWorkItem = nil
+        guard inFlightPreGainRaw == nil, let raw = pendingPreGainRaw else { return }
         pendingPreGainRaw = nil
         if lastSentPreGainRaw == raw { return }
+        inFlightPreGainRaw = raw
 
         Task { [weak self] in
             guard let self else { return }
-            await self.writePreGainRaw(raw)
+            _ = await self.writePreGainRaw(raw)
+            self.finishInFlightCoalescedWrite(raw)
+        }
+    }
+
+    private func finishInFlightCoalescedWrite(_ raw: Int16) {
+        hidQueue.async { [weak self] in
+            guard let self else { return }
+            if self.inFlightPreGainRaw == raw {
+                self.inFlightPreGainRaw = nil
+            }
+            guard self.started, self._isConnected, let nextRaw = self.pendingPreGainRaw else { return }
+            if self.lastSentPreGainRaw == nextRaw {
+                self.pendingPreGainRaw = nil
+                return
+            }
+            if !self.writeTimerPending {
+                self.scheduleCoalescedTimerOnQueue()
+            }
         }
     }
 
@@ -412,6 +449,13 @@ final class MM3AHIDController: @unchecked Sendable {
     func writePreGainImmediate(db: Double) async -> Bool {
         let clamped = max(-128.0, min(0.0, db))
         let raw = Int16((clamped * 256.0).rounded())
+        hidQueue.async { [weak self] in
+            guard let self else { return }
+            self.coalescedWorkItem?.cancel()
+            self.coalescedWorkItem = nil
+            self.pendingPreGainRaw = nil
+            self.writeTimerPending = false
+        }
         return await writePreGainRaw(raw)
     }
 

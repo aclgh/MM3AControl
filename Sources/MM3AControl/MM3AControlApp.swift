@@ -103,6 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
+        setupMainMenu()
         setupStatusItem()
         setupPopover()
 
@@ -130,6 +131,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                     self.popover.performClose(nil)
                 }
                 self.statusItem.isVisible = !hide
+            }
+            .store(in: &cancellables)
+
+        controller.$hidError
+            .receive(on: RunLoop.main)
+            .sink { [weak self] error in
+                guard let self else { return }
+                self.popover.contentSize = NSSize(width: 336, height: error == nil ? 114 : 134)
             }
             .store(in: &cancellables)
 
@@ -191,6 +200,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
     }
 
+    private func setupMainMenu() {
+        let mainMenu = NSMenu()
+
+        let appMenuItem = NSMenuItem()
+        let appMenu = NSMenu(title: "MM3A Control")
+        let settingsItem = NSMenuItem(
+            title: L10n.tr("menu.settings"),
+            action: #selector(openSettingsFromMenu),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Hide MM3A Control", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: L10n.tr("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenuItem.submenu = appMenu
+        mainMenu.addItem(appMenuItem)
+
+        let windowMenuItem = NSMenuItem()
+        let windowMenu = NSMenu(title: "Window")
+        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenuItem.submenu = windowMenu
+        mainMenu.addItem(windowMenuItem)
+
+        NSApp.mainMenu = mainMenu
+    }
+
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: 28.0)
         guard let button = statusItem.button else { return }
@@ -223,9 +261,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         let root = PopoverView(
             controller: controller,
-            onOpenSettings: { [weak self] in
+            onOpenSettings: { [weak self] tab in
                 self?.popover.performClose(nil)
-                self?.settingsController.show()
+                self?.settingsController.show(tab: tab)
             },
             onQuit: {
                 NSApp.terminate(nil)
@@ -271,6 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            popover.contentSize = NSSize(width: 336, height: controller.hidWarning == nil ? 114 : 134)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
             installOutsideClickMonitor()

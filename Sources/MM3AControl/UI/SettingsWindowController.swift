@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 final class SettingsWindowController: NSObject, NSToolbarDelegate, NSWindowDelegate {
     private let controller: VolumeController
+    private lazy var shortcutRecorder = ShortcutRecordingCoordinator(controller: controller)
     private var window: NSWindow?
     private let containerView = NSView()
     private var currentHostingView: NSView?
@@ -41,8 +42,12 @@ final class SettingsWindowController: NSObject, NSToolbarDelegate, NSWindowDeleg
         controller.$useCustomShortcuts
             .dropFirst()
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                guard let self, self.selectedTab == .keyboard else { return }
+            .sink { [weak self] enabled in
+                guard let self else { return }
+                if !enabled {
+                    self.shortcutRecorder.stopRecording()
+                }
+                guard self.selectedTab == .keyboard else { return }
                 self.animateWindowHeightToFit(animated: true)
             }
             .store(in: &cancellables)
@@ -66,6 +71,7 @@ final class SettingsWindowController: NSObject, NSToolbarDelegate, NSWindowDeleg
         }
         let win = ensureWindow()
         if let tab, tab != selectedTab {
+            shortcutRecorder.stopRecording()
             selectedTab = tab
             win.toolbar?.selectedItemIdentifier = tab.toolbarIdentifier
             updateContentView(resizeAnimated: win.isVisible)
@@ -115,7 +121,7 @@ final class SettingsWindowController: NSObject, NSToolbarDelegate, NSWindowDeleg
         case .general:
             return AnyView(GeneralSettingsView(controller: controller))
         case .keyboard:
-            return AnyView(KeyboardSettingsView(controller: controller))
+            return AnyView(KeyboardSettingsView(controller: controller, recorder: shortcutRecorder))
         case .device:
             return AnyView(DeviceSettingsView(controller: controller))
         case .about:
@@ -258,6 +264,7 @@ final class SettingsWindowController: NSObject, NSToolbarDelegate, NSWindowDeleg
             return
         }
         guard tab != selectedTab else { return }
+        shortcutRecorder.stopRecording()
         selectedTab = tab
         window?.toolbar?.selectedItemIdentifier = tab.toolbarIdentifier
         updateContentView(resizeAnimated: true)
@@ -266,6 +273,16 @@ final class SettingsWindowController: NSObject, NSToolbarDelegate, NSWindowDeleg
         } else if tab == .keyboard {
             controller.refreshAccessibilityAndTap()
         }
+    }
+
+    // MARK: - NSWindowDelegate
+
+    func windowWillClose(_ notification: Notification) {
+        shortcutRecorder.stopRecording()
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        shortcutRecorder.stopRecording()
     }
 
     // MARK: - NSToolbarDelegate

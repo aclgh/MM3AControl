@@ -366,9 +366,14 @@ final class VolumeController: ObservableObject {
                     self.hidError = nil
                     await self.syncOnConnect()
                 } else {
+                    self.rampTask?.cancel()
+                    self.rampTask = nil
                     self.firmwareVersion = "--"
                     self.eqSlot = nil
                     self.frameModeDescription = "--"
+                    self.peqBands = []
+                    self.supportsLRReverse = false
+                    self.lrReversed = false
                     self.hidError = nil
                 }
             }
@@ -788,8 +793,8 @@ final class VolumeController: ObservableObject {
     }
 
     func buildDiagnosticsReport() -> String {
-        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "2"
         let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
         let peqLines = peqBands.map { b in
             String(format: "  Band %d: %@  %5d Hz  Q=%.2f  gain=%+.2f dB", b.id + 1, b.filterTypeName, b.frequency, b.q, b.gain)

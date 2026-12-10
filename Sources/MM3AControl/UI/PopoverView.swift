@@ -27,7 +27,7 @@ struct VisualEffectBackground: NSViewRepresentable {
 struct PopoverView: View {
     @ObservedObject var controller: VolumeController
     @ObservedObject private var l10n = L10n.shared
-    var onOpenSettings: () -> Void
+    var onOpenSettings: (SettingsTab?) -> Void
     var onQuit: () -> Void
 
     @State private var isRefreshing = false
@@ -88,7 +88,9 @@ struct PopoverView: View {
 
                 HStack(spacing: 8) {
                     if !controller.accessibilityGranted && controller.interceptMediaKeys {
-                        Button(action: onOpenSettings) {
+                        Button {
+                            onOpenSettings(.keyboard)
+                        } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "keyboard")
                                     .font(.system(size: 10))
@@ -104,11 +106,11 @@ struct PopoverView: View {
                     Spacer()
 
                     PopoverCircleButton(systemName: "gearshape", helpText: L10n.tr("popover.settings_help")) {
-                        onOpenSettings()
+                        onOpenSettings(nil)
                     }
 
                     PopoverCircleButton(
-                        systemName: "arrow.trianglehead.2.clockwise",
+                        systemName: "arrow.clockwise",
                         helpText: L10n.tr("popover.refresh_help"),
                         isSpinning: isRefreshing
                     ) {
