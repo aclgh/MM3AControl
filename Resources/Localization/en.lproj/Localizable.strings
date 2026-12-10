@@ -125,7 +125,7 @@
 "settings.about.diagnostics_exported" = "Exported";
 "settings.about.github_repo" = "GitHub Repository";
 "settings.about.license" = "MIT License · © 2026 aclgh";
-"settings.about.disclaimer" = "Independently developed by an enthusiast and not affiliated with or endorsed by MOONDROP. All trademarks and product names belong to their respective owners. Provided \"as is\" under the MIT License.";
+"settings.about.disclaimer" = "Independently developed by an enthusiast and not affiliated with or endorsed by MOONDROP. All trademarks and product names belong to their respective owners.";
 
 /* Onboarding */
 "onboarding.title" = "Welcome to MM3A Control";
